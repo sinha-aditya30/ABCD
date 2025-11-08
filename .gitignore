@@ -1,0 +1,140 @@
+# Python Backend
+backend/__pycache__/
+backend/**/__pycache__/
+backend/core/__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+backend/build/
+backend/dist/
+backend/*.egg-info/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.mo
+*.pot
+
+# Python Virtual Environments
+backend/.env
+backend/.venv
+backend/env/
+backend/venv/
+backend/ENV/
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Backend Data Files (if temporary/generated)
+backend/data/*.json
+!backend/data/.gitkeep
+
+# Node.js
+node_modules/
+frontend/node_modules/
+**/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+.pnpm-debug.log*
+*.log
+.npm
+.eslintcache
+.node_repl_history
+*.tgz
+.yarn-integrity
+
+# Next.js
+.next/
+out/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# React/Vite Frontend
+frontend/dist/
+frontend/dist-ssr/
+frontend/build/
+dist/
+dist-ssr/
+*.local
+
+# IDEs and Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.idea/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# Environment Variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env*.local
+backend/.env
+frontend/.env
+frontend/.env.local
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+prisma/dev.db
+prisma/dev.db-journal
+
+# OS Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+backend/*.log
+frontend/*.log
+
+# Testing
+coverage/
+.nyc_output/
+*.coverage
+
+# Temporary Files
+*.tmp
+*.temp
+.cache/
+
+# Build Outputs
+build/
+dist/
+
+# Package Manager Locks (optional - uncomment if you want to ignore)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# AI/Copilot Generated (optional)
+# copilot.md

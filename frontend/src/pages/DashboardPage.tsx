@@ -1,21 +1,31 @@
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import InventoryCard from "../components/inventory-card"
 import KPICard from "../components/kpi-card"
 import TestDetections from "../components/test-detections"
+import EnhancedInventoryTable from "../components/enhanced-inventory-table"
+import PurchaseOrdersPanel from "../components/purchase-orders-panel"
+import AlertsPanel from "../components/alerts-panel"
+import SystemHealthIndicator from "../components/system-health-indicator"
+import ThemeToggle from "../components/theme-toggle"
+import AIObjectDetection from "../components/AIObjectDetection"
+import RealTimeInventoryTracker from "../components/RealTimeInventoryTracker"
+import PredictiveRestocking from "../components/PredictiveRestocking"
+import DataAnalyticsInsights from "../components/DataAnalyticsInsights"
+import CloudStorageRemoteAccess from "../components/CloudStorageRemoteAccess"
+import SecurityAccessControl from "../components/SecurityAccessControl"
+import { Toaster } from "@/components/ui/toaster"
 
 interface InventoryItem {
-  id: number
-  name: string
   sku: string
-  qty: number
-  min: number
+  name: string
+  quantity: number
+  reorderThreshold: number
+  reorderQuantity: number
   lastUpdated: string
 }
 
 export default function DashboardPage() {
   const [inventory, setInventory] = useState<InventoryItem[]>([])
-  const [loading, setLoading] = useState(true)
   const [lastUpdate, setLastUpdate] = useState<string>("")
 
   // Fetch inventory data
@@ -24,14 +34,11 @@ export default function DashboardPage() {
       const response = await fetch("/api/inventory")
       if (response.ok) {
         const data = await response.json()
-        // API returns { ok: true, items: [...] }
         setInventory(data.items || [])
         setLastUpdate(new Date().toLocaleTimeString())
       }
     } catch (error) {
       console.error("Failed to fetch inventory:", error)
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -44,76 +51,105 @@ export default function DashboardPage() {
 
   // Calculate KPIs
   const totalSKUs = inventory.length
-  const totalUnits = inventory.reduce((sum, item) => sum + item.qty, 0)
-  const lowStockCount = inventory.filter((item) => item.qty < item.min).length
-  const suggestedReorderCount = lowStockCount // Items below minimum threshold
+  const totalUnits = inventory.reduce((sum, item) => sum + item.quantity, 0)
+  const lowStockCount = inventory.filter((item) => item.quantity <= item.reorderThreshold).length
+  const outOfStockCount = inventory.filter((item) => item.quantity === 0).length
+
+  // Calculate total stock value (simplified - assuming $5 average per unit)
+  const totalStockValue = totalUnits * 5
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-slate-50 dark:bg-slate-900">
       {/* Navigation */}
-      <nav className="border-b border-slate-200 bg-white">
+      <nav className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
         <div className="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
-          <Link to="/" className="text-2xl font-bold text-blue-600">
+          <Link to="/" className="text-2xl font-bold text-blue-600 dark:text-blue-400">
             AIMS
           </Link>
-          <Link to="/" className="text-slate-600 hover:text-slate-900 transition-colors">
-            Back to Home
-          </Link>
+          <div className="flex items-center gap-4">
+            <ThemeToggle />
+            <Link
+              to="/"
+              className="text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+            >
+              Back to Home
+            </Link>
+          </div>
         </div>
       </nav>
 
       {/* Header */}
-      <section className="border-b border-slate-200 bg-white px-6 py-8">
+      <section className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-6 py-8">
         <div className="mx-auto max-w-7xl">
-          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 mb-2">Inventory Dashboard</h1>
-          <p className="text-slate-600 mb-6">
-            Last updated: <span className="font-semibold text-slate-900">{lastUpdate || "Loading..."}</span>
+          <h1 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-slate-100 mb-2">
+            Inventory Dashboard
+          </h1>
+          <p className="text-slate-600 dark:text-slate-300 mb-6">
+            Last updated:{" "}
+            <span className="font-semibold text-slate-900 dark:text-slate-100">
+              {lastUpdate || "Loading..."}
+            </span>
           </p>
 
           {/* KPI Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
             <KPICard label="Total SKUs" value={totalSKUs} />
             <KPICard label="Total Units" value={totalUnits} />
-            <KPICard label="Low Stock Items" value={lowStockCount} />
-            <KPICard label="Suggested Reorders" value={suggestedReorderCount} />
+            <KPICard label="Stock Value" value={`$${totalStockValue.toLocaleString()}`} />
+            <KPICard label="Low Stock" value={lowStockCount} />
+            <KPICard label="Out of Stock" value={outOfStockCount} />
           </div>
         </div>
       </section>
 
-      {/* Inventory Grid & Testing Section */}
+      {/* Main Content */}
       <section className="px-6 py-8">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-8">
-            <TestDetections onDetectionSent={fetchInventory} />
+        <div className="mx-auto max-w-7xl space-y-8">
+          {/* AI Object Detection Section */}
+          <AIObjectDetection 
+            onInventoryUpdate={fetchInventory}
+            onDetectionComplete={() => {
+              // Optionally show a toast or perform other actions
+              console.log('Detection completed');
+            }}
+          />
+
+          {/* Real-Time Inventory Tracking */}
+          <RealTimeInventoryTracker />
+
+          {/* Data Analytics & Insights */}
+          <DataAnalyticsInsights />
+
+          {/* Predictive Restocking */}
+          <PredictiveRestocking />
+
+          {/* System Health & Test Detections Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
+              <TestDetections onDetectionSent={fetchInventory} />
+            </div>
+            <SystemHealthIndicator />
           </div>
 
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-slate-900">Inventory Items</h2>
-            <button
-              onClick={fetchInventory}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-semibold text-sm"
-            >
-              Refresh Now
-            </button>
-          </div>
+          {/* Alerts Panel */}
+          <AlertsPanel />
 
-          {loading ? (
-            <div className="text-center py-12">
-              <p className="text-slate-600">Loading inventory...</p>
-            </div>
-          ) : inventory.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-slate-600">No inventory items found.</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {inventory.map((item) => (
-                <InventoryCard key={item.id} item={item} />
-              ))}
-            </div>
-          )}
+          {/* Purchase Orders Panel */}
+          <PurchaseOrdersPanel />
+
+          {/* Cloud Storage & Remote Access */}
+          <CloudStorageRemoteAccess />
+
+          {/* Security & Access Control */}
+          <SecurityAccessControl />
+
+          {/* Enhanced Inventory Table */}
+          <EnhancedInventoryTable />
         </div>
       </section>
+
+      {/* Toast notifications */}
+      <Toaster />
     </main>
   )
 }
